@@ -28,6 +28,7 @@
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -395,6 +396,40 @@
       color: var(--text-muted);
     }
 
+    .qr-preview-row {
+      background: rgba(9, 13, 30, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .qr-checker-thumb {
+      width: 66px;
+      height: 66px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      background-color: #f5b700;
+      background-image:
+        linear-gradient(45deg, #090d1e 25%, transparent 25%),
+        linear-gradient(-45deg, #090d1e 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #090d1e 75%),
+        linear-gradient(-45deg, transparent 75%, #090d1e 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+      border: 2px solid rgba(245, 183, 0, 0.65);
+    }
+
+    .qr-meta-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.84rem;
+      word-break: break-all;
+    }
+
     .btn-qr-wide {
       width: 100%;
       background: var(--gold);
@@ -407,26 +442,46 @@
       cursor: pointer;
     }
 
-    .pattern-compact-card {
+    .keypad-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 18px;
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .btn-pattern-wide {
+    .numpad-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 280px;
       width: 100%;
-      background: var(--gold);
-      color: #090d1e;
-      border: none;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 0.98rem;
-      font-weight: 900;
+      margin: 4px auto;
+    }
+
+    .num-circle {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: rgba(9, 13, 30, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 800;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .num-circle.selected {
+      background: rgba(245, 183, 0, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
     }
 
     .asi-card {
@@ -455,7 +510,7 @@
     }
 
     .asi-log {
-      max-height: 120px;
+      max-height: 140px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -651,16 +706,6 @@
       box-shadow: 0 0 25px rgba(245, 183, 0, 0.35);
     }
 
-    canvas#drawCanvas {
-      background: #090d1e;
-      border: 2px solid rgba(245, 183, 0, 0.45);
-      border-radius: 16px;
-      touch-action: none;
-      cursor: crosshair;
-      display: block;
-      margin: 0 auto;
-    }
-
     .pose-6grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -742,7 +787,7 @@
 
   <header class="top-header">
     <div class="header-left">
-      <button class="menu-btn" onclick="openWpModal()" title="HKWB 백서 100선 보기">≡</button>
+      <button type="button" class="menu-btn" onclick="openWpModal()" title="HKWB 백서 100선 보기">≡</button>
       <span class="brand-word">HKWB</span>
     </div>
     <select id="langSelect" aria-label="Language"></select>
@@ -760,7 +805,7 @@
       </div>
       <div class="greeting-banner">
         <span id="greetingMsg" data-i18n="greetingDefault">10대 분산 연동망 터치 시 6단계 얼굴인식(각 3초) 및 신분증 등록</span>
-        <button class="mini-verify-btn" onclick="openFaceAuthModal()" data-i18n="btnVerify">얼굴·신분증 인증</button>
+        <button type="button" class="mini-verify-btn" onclick="openFaceAuthModal()" data-i18n="btnVerify">얼굴·신분증 인증</button>
       </div>
     </section>
 
@@ -807,11 +852,11 @@
         </div>
         <input type="number" id="cupQty" class="cup-input" value="1000" min="1" oninput="calcCup()" />
         <select id="cupTerm" class="cup-select" onchange="calcCup()">
-          <option value="6|6|9" data-i18n="t6m">6개월 · 6~9% (가변)</option>
-          <option value="12|8|12" data-i18n="t1y">1년 · 8~12% (가변)</option>
-          <option value="24|10|16" data-i18n="t2y">2년 · 10~16% (가변)</option>
-          <option value="36|12|20" data-i18n="t3y">3년 · 12~20% (가변)</option>
-          <option value="60|17|25" data-i18n="t5y">5년 · 17~25% (가변)</option>
+          <option value="6|4|7" data-i18n="t6m">6개월 · 4~7%</option>
+          <option value="12|6|10" data-i18n="t1y">1년 · 6~10%</option>
+          <option value="24|8|14" data-i18n="t2y">2년 · 8~14%</option>
+          <option value="36|10|18" data-i18n="t3y">3년 · 10~18%</option>
+          <option value="60|15|23" data-i18n="t5y">5년 · 15~23%</option>
         </select>
       </div>
 
@@ -829,8 +874,8 @@
           <span>▾</span>
         </div>
         <div class="cup-btn-row">
-          <button class="btn-cup-gold" onclick="doCupDeposit()" data-i18n="btnExecDep">예치 실행</button>
-          <button class="btn-cup-dark" onclick="doCupEarly()" data-i18n="btnExecEarly">중도 해지 (2% 적용)</button>
+          <button type="button" class="btn-cup-gold" onclick="doCupDeposit()" data-i18n="btnExecDep">예치 실행</button>
+          <button type="button" class="btn-cup-dark" onclick="doCupEarly()" data-i18n="btnExecEarly">중도 해지 (2% 적용)</button>
         </div>
         <div class="cup-calc-box" id="cupExecResult">
           유동성 풀 7 : 예치 3 배분 · 배당 즉시 재투자 활성
@@ -842,30 +887,44 @@
       <div class="qr-card">
         <div class="qr-card-title" data-i18n="qrTitle">📱 HKWB QR 코드</div>
         <div class="qr-card-sub" data-i18n="qrSub">추천인 ljw2358 · hkwb.world QR 접속 코드</div>
-        <button class="btn-qr-wide" onclick="openQrPopup()" data-i18n="btnQrCopy">QR 링크 복사</button>
+        <div class="qr-preview-row">
+          <div class="qr-checker-thumb" aria-hidden="true"></div>
+          <div class="qr-meta-lines">
+            <strong>HKWB · ljw2358</strong>
+            <span style="color:#cbd5e1;">https://hkwb.world/?ref=ljw2358</span>
+          </div>
+        </div>
+        <button type="button" class="btn-qr-wide" onclick="openQrPopup()" data-i18n="btnQrCopy">QR 링크 복사</button>
       </div>
 
-      <div class="pattern-compact-card">
-        <div class="qr-card-title" data-i18n="patTitle">🔒 HKWB 패턴 카드</div>
-        <div class="qr-card-sub" data-i18n="patSub">보안을 위해 평소 숨김 처리됩니다. 버튼을 누르면 그리기 패턴이 나타납니다.</div>
-        <button class="btn-pattern-wide" onclick="openDrawPatternPopup()" data-i18n="btnPatCheck">패턴 확인</button>
+      <div class="keypad-card">
+        <div class="qr-card-title" data-i18n="patTitle">🔒 HKWB 패턴 키패드</div>
+        <div class="qr-card-sub" data-i18n="patSub">3개 이상 포인트를 선택하여 패턴을 지정하세요.</div>
+        <div class="numpad-3x3" id="numpad3x3"></div>
+        <div id="patternPickStatus" style="text-align:center; font-size:0.82rem; color:var(--gold); font-weight:700;">
+          선택된 포인트: 없음
+        </div>
+        <div class="cup-btn-row">
+          <button type="button" class="btn-cup-gold" onclick="confirmKeypadPattern()" data-i18n="btnPatCheck">패턴 확인</button>
+          <button type="button" class="btn-cup-dark" onclick="resetKeypadPattern()" data-i18n="btnPatReset">패턴 초기화</button>
+        </div>
       </div>
     </section>
 
     <section class="asi-card">
       <div class="qr-card-title" data-i18n="asiTitle">🤖 ASI 컨설팅 · 삐니</div>
-      <div class="asi-sub-note" data-i18n="asiSub">가변 이율(6~25%) · 배당 즉시 재투자 · 부실 재배치 안내</div>
+      <div class="asi-sub-note" data-i18n="asiSub">기간별 이율(2×3) · 배당 즉시 재투자 · 부실 재배치 안내</div>
       <div class="asi-log" id="pinniLog">
         <div class="asi-bubble">
-          <strong>삐니:</strong> <span data-i18n="pinniInit1">가변 이율(6~25%), 배당 즉시 재투자 · 부실 재배치 원칙으로 안내해 드립니다.</span>
+          <strong>삐니:</strong> <span data-i18n="pinniInit1">기간별 이율(2×3), 배당 즉시 재투자·부실 재배치 원칙으로 안내해 드립니다.</span>
         </div>
         <div class="asi-bubble">
-          <strong>삐니:</strong> <span data-i18n="pinniInit2">잔고 11778.8954 π · 누적 이자 +₩ 482658.3827 · 배당 즉시 재투자</span>
+          <strong>삐니:</strong> <span data-i18n="pinniInit2">잔고 11778.8954 π · 누적 이자 +₩ 482659.0077 · 배당 즉시 재투자</span>
         </div>
       </div>
       <div class="asi-input-line">
         <input type="text" id="pinniInput" placeholder="ASI 컨설팅 · 삐니에게 문의" onkeydown="if(event.key==='Enter') talkToPinni()" />
-        <button class="btn-send-gold" onclick="talkToPinni()" data-i18n="btnSend">전송</button>
+        <button type="button" class="btn-send-gold" onclick="talkToPinni()" data-i18n="btnSend">전송</button>
       </div>
     </section>
 
@@ -891,16 +950,16 @@
   </main>
 
   <nav class="bottom-bar">
-    <button class="bar-btn bar-hkwb" onclick="window.scrollTo({top:0,behavior:'smooth'})">HKWB</button>
-    <button class="bar-btn bar-bank" onclick="showToast('🏦 은행 (COMING SOON) 준비 중입니다.')" data-i18n="barBank">은행 (COMING SOON)</button>
-    <button class="bar-btn bar-nexus" onclick="showToast('🕶️ NEXUS 안경폰 (COMING SOON) 준비 중입니다.')">NEXUS</button>
+    <button type="button" class="bar-btn bar-hkwb" onclick="window.scrollTo({top:0,behavior:'smooth'})">HKWB</button>
+    <button type="button" class="bar-btn bar-bank" onclick="showToast('🏦 은행 (COMING SOON) 준비 중입니다.')" data-i18n="barBank">은행 (COMING SOON)</button>
+    <button type="button" class="bar-btn bar-nexus" onclick="showToast('🕶️ NEXUS 안경폰 (COMING SOON) 준비 중입니다.')">NEXUS</button>
   </nav>
 
   <div class="modal-bg" id="qrModal">
     <div class="modal-box">
       <div class="modal-top">
         <h3>HKWB QR 코드 (ljw2358)</h3>
-        <button class="btn-x" onclick="closeModal('qrModal')">✕</button>
+        <button type="button" class="btn-x" onclick="closeModal('qrModal')">✕</button>
       </div>
       <div class="qr-zoom-box">
         <div class="qr-white-card">
@@ -908,25 +967,7 @@
         </div>
         <div style="font-size:0.86rem; font-weight:800; color:#fde68a;">https://hkwb.world/?ref=ljw2358</div>
         <div style="font-size:0.8rem; color:#6ee7b7;">✅ 링크가 복사되었고 QR 코드가 확대되었습니다.</div>
-        <button class="btn-qr-wide" onclick="copyInviteUrl()">링크 다시 복사</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="patternModal">
-    <div class="modal-box">
-      <div class="modal-top">
-        <h3>HKWB 그리기 패턴</h3>
-        <button class="btn-x" onclick="closeModal('patternModal')">✕</button>
-      </div>
-      <p style="font-size:0.82rem; color:var(--text-sub); text-align:center;">
-        점들을 이어 보안 패턴을 그려주세요. (최소 4개 점 연결)
-      </p>
-      <canvas id="drawCanvas" width="270" height="270"></canvas>
-      <div id="drawStatus" style="text-align:center; font-size:0.84rem; font-weight:800; color:var(--gold);">대기 중: 패턴을 그려주세요</div>
-      <div class="cup-btn-row">
-        <button class="btn-cup-dark" onclick="resetDrawCanvas()">초기화</button>
-        <button class="btn-cup-gold" onclick="submitDrawCanvas()">패턴 확인 완료</button>
+        <button type="button" class="btn-qr-wide" onclick="copyInviteUrl()">링크 다시 복사</button>
       </div>
     </div>
   </div>
@@ -935,7 +976,7 @@
     <div class="modal-box">
       <div class="modal-top">
         <h3>6단계 얼굴인식 & 신분증 등록</h3>
-        <button class="btn-x" onclick="stopCamStream(); closeModal('faceAuthModal')">✕</button>
+        <button type="button" class="btn-x" onclick="stopCamStream(); closeModal('faceAuthModal')">✕</button>
       </div>
       <div id="stepFaceDiv" style="display:flex; flex-direction:column; gap:10px;">
         <p style="font-size:0.8rem; color:var(--text-sub);">
@@ -952,7 +993,7 @@
           <div class="pose-item" id="ps4">5. 아래 3초</div>
           <div class="pose-item" id="ps5">6. 웃음 3초</div>
         </div>
-        <button class="btn-qr-wide" id="startScanBtn" onclick="begin6PoseScan()">6단계 얼굴인식 시작</button>
+        <button type="button" class="btn-qr-wide" id="startScanBtn" onclick="begin6PoseScan()">6단계 얼굴인식 시작</button>
       </div>
 
       <div id="stepIdDiv" style="display:none; flex-direction:column; gap:10px;">
@@ -965,7 +1006,7 @@
         </select>
         <input type="text" id="idNameInput" class="cup-input" placeholder="신분증 성함 (예: 이재완)" />
         <input type="file" id="idImgFile" accept="image/*" style="font-size:0.8rem; color:var(--text-sub);" />
-        <button class="btn-qr-wide" onclick="saveIdGreeting()">신분증 등록 및 입장</button>
+        <button type="button" class="btn-qr-wide" onclick="saveIdGreeting()">신분증 등록 및 입장</button>
       </div>
     </div>
   </div>
@@ -974,7 +1015,7 @@
     <div class="modal-box">
       <div class="modal-top">
         <h3>HKWB 백서 100선 (제1조 ~ 제100조)</h3>
-        <button class="btn-x" onclick="closeModal('wpModal')">✕</button>
+        <button type="button" class="btn-x" onclick="closeModal('wpModal')">✕</button>
       </div>
       <input type="text" id="wpSearch" class="cup-input" placeholder="조항 검색 (예: UBI, 유동성, 100조)..." oninput="paintWpList()" />
       <div class="wp-list-box" id="wpListArea"></div>
@@ -1071,13 +1112,14 @@
         qrTitle: "📱 HKWB QR 코드",
         qrSub: "추천인 ljw2358 · hkwb.world QR 접속 코드",
         btnQrCopy: "QR 링크 복사",
-        patTitle: "🔒 HKWB 패턴 카드",
-        patSub: "보안을 위해 평소 숨김 처리됩니다. 버튼을 누르면 그리기 패턴이 나타납니다.",
+        patTitle: "🔒 HKWB 패턴 키패드",
+        patSub: "3개 이상 포인트를 선택하여 패턴을 지정하세요.",
         btnPatCheck: "패턴 확인",
+        btnPatReset: "패턴 초기화",
         asiTitle: "🤖 ASI 컨설팅 · 삐니",
-        asiSub: "가변 이율(6~25%) · 배당 즉시 재투자 · 부실 재배치 안내",
-        pinniInit1: "가변 이율(6~25%), 배당 즉시 재투자 · 부실 재배치 원칙으로 안내해 드립니다.",
-        pinniInit2: "잔고 11778.8954 π · 누적 이자 +₩ 482658.3827 · 배당 즉시 재투자",
+        asiSub: "기간별 이율(2×3) · 배당 즉시 재투자 · 부실 재배치 안내",
+        pinniInit1: "기간별 이율(2×3), 배당 즉시 재투자·부실 재배치 원칙으로 안내해 드립니다.",
+        pinniInit2: "잔고 11778.8954 π · 누적 이자 +₩ 482659.0077 · 배당 즉시 재투자",
         btnSend: "전송",
         snsTitle: "📺 유튜브 & 틱톡",
         snsSub: "ASI 컨설팅 안내 · @Hyekong2026",
@@ -1107,13 +1149,14 @@
         qrTitle: "📱 HKWB QR Code",
         qrSub: "Referral ljw2358 · hkwb.world QR Access Code",
         btnQrCopy: "Copy QR Link",
-        patTitle: "🔒 HKWB Pattern Card",
-        patSub: "Hidden by default for security. Tap to reveal draw pattern.",
+        patTitle: "🔒 HKWB Pattern Keypad",
+        patSub: "Select 3 or more points to set your pattern.",
         btnPatCheck: "Verify Pattern",
+        btnPatReset: "Reset Pattern",
         asiTitle: "🤖 ASI Consulting · Pinni",
-        asiSub: "Variable Rates (6~25%) · Instant Reinvest · Auto Rebalance",
-        pinniInit1: "Guiding with variable rates (6~25%), instant reinvest, and auto rebalancing.",
-        pinniInit2: "Balance 11778.8954 π · Accrued +₩ 482658.3827 · Instant Reinvest",
+        asiSub: "Term Rates (2×3) · Instant Reinvest · Auto Rebalance",
+        pinniInit1: "Guiding with term rates (2×3), instant reinvest, and auto rebalancing.",
+        pinniInit2: "Balance 11778.8954 π · Accrued +₩ 482659.0077 · Instant Reinvest",
         btnSend: "Send",
         snsTitle: "📺 YouTube & TikTok",
         snsSub: "ASI Consulting Guide · @Hyekong2026",
@@ -1143,13 +1186,14 @@
         qrTitle: "📱 HKWB QRコード",
         qrSub: "紹介者 ljw2358 · hkwb.world QRコード",
         btnQrCopy: "QRリンクコピー",
-        patTitle: "🔒 HKWB パターンカード",
-        patSub: "セキュリティのため通常非表示。押すと描画パターンが表示されます。",
+        patTitle: "🔒 HKWB パターンキーパッド",
+        patSub: "3つ以上のポイントを選択してパターンを指定してください。",
         btnPatCheck: "パターン確認",
+        btnPatReset: "パターン初期化",
         asiTitle: "🤖 ASI コンサルティング · ピニ",
-        asiSub: "変動利率(6~25%) · 即時再投資 · 自動再配置案内",
-        pinniInit1: "変動利率(6~25%)・即時再投資・自動再配置原則でご案内します。",
-        pinniInit2: "残高 11778.8954 π · 累積利息 +₩ 482658.3827 · 即時再投資",
+        asiSub: "期間別利率(2×3) · 即時再投資 · 自動再配置案内",
+        pinniInit1: "期間別利率(2×3)・即時再投資・自動再配置原則でご案内します。",
+        pinniInit2: "残高 11778.8954 π · 累積利息 +₩ 482659.0077 · 即時再投資",
         btnSend: "送信",
         snsTitle: "📺 YouTube & TikTok",
         snsSub: "ASI コンサルティング案内 · @Hyekong2026",
@@ -1179,13 +1223,14 @@
         qrTitle: "📱 HKWB 二维码",
         qrSub: "推荐人 ljw2358 · hkwb.world 二维码",
         btnQrCopy: "复制二维码链接",
-        patTitle: "🔒 HKWB 图案卡片",
-        patSub: "为安全起见默认隐藏，点击后显示手势绘制图案。",
+        patTitle: "🔒 HKWB 图案键盘",
+        patSub: "请选择3个以上点位设置图案。",
         btnPatCheck: "图案确认",
+        btnPatReset: "图案重置",
         asiTitle: "🤖 ASI 智能顾问 · 삐니",
-        asiSub: "浮动利率(6~25%) · 即时复投 · 自动风控",
-        pinniInit1: "为您说明浮动利率(6~25%)、收益即时复投及自动风控原则。",
-        pinniInit2: "余额 11778.8954 π · 累计利息 +₩ 482658.3827 · 即时复投",
+        asiSub: "期限利率(2×3) · 即时复投 · 自动风控",
+        pinniInit1: "为您说明期限利率(2×3)、收益即时复投及自动风控原则。",
+        pinniInit2: "余额 11778.8954 π · 累计利息 +₩ 482659.0077 · 即时复投",
         btnSend: "发送",
         snsTitle: "📺 YouTube & TikTok",
         snsSub: "ASI 智能顾问 · @Hyekong2026",
@@ -1209,6 +1254,7 @@
 
     let curLangCode = "ko";
     let userGreetingName = localStorage.getItem("hkwb_greet_name") || "";
+    let selectedKeypadPoints = [];
 
     function initPage() {
       const sel = document.getElementById("langSelect");
@@ -1221,10 +1267,10 @@
       sel.addEventListener("change", e => applyLang(e.target.value));
 
       renderMesh10();
+      renderKeypad3x3();
       calcCup();
       paintWpList();
       drawBigQr();
-      initDrawPattern();
       refreshGreet();
     }
 
@@ -1293,13 +1339,12 @@
       const qty = parseFloat(document.getElementById("cupQty").value) || 0;
       const [months, rLow, rHigh] = document.getElementById("cupTerm").value.split("|").map(Number);
       const yrs = months / 12;
-      const lowAdd = qty * (rLow / 100) * yrs;
-      const highAdd = qty * (rHigh / 100) * yrs;
+      const avgAdd = qty * (((rLow + rHigh) / 2) / 100) * yrs;
       const earlyAdd = qty * 0.02 * yrs;
 
       document.getElementById("cupCalcText").innerHTML = `
         <div>선택 기간: <strong>${months}개월</strong></div>
-        <div>예상 이자(배당 즉시 재투자): <strong style="color:#fde68a;">+${lowAdd.toFixed(4)} ~ +${highAdd.toFixed(4)} π</strong></div>
+        <div>예상 이자(배당 즉시 재투자): <strong style="color:#fde68a;">+${avgAdd.toFixed(4)} π</strong></div>
         <div>중도 해지 시(2% 적용): <strong style="color:#60a5fa;">+${earlyAdd.toFixed(4)} π</strong> (총 수령 ${(qty + earlyAdd).toFixed(4)} π)</div>
       `;
     }
@@ -1320,6 +1365,47 @@
         ℹ️ 중도 해지(2% 적용) 완료: 원금 <strong>${qty.toLocaleString()} π</strong> + 이자 <strong style="color:#60a5fa;">${earlyAdd} π</strong>
       `;
       showToast("ℹ️ 중도 해지(2% 적용)가 완료되었습니다.");
+    }
+
+    function renderKeypad3x3() {
+      const wrap = document.getElementById("numpad3x3");
+      wrap.innerHTML = "";
+      for (let n = 1; n <= 9; n++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "num-circle" + (selectedKeypadPoints.includes(n) ? " selected" : "");
+        btn.textContent = String(n);
+        btn.onclick = () => toggleKeypadPoint(n);
+        wrap.appendChild(btn);
+      }
+      document.getElementById("patternPickStatus").textContent =
+        selectedKeypadPoints.length > 0
+          ? `선택된 포인트: ${selectedKeypadPoints.join(" → ")}`
+          : "선택된 포인트: 없음";
+    }
+
+    function toggleKeypadPoint(n) {
+      if (selectedKeypadPoints.includes(n)) {
+        selectedKeypadPoints = selectedKeypadPoints.filter(x => x !== n);
+      } else {
+        selectedKeypadPoints.push(n);
+      }
+      renderKeypad3x3();
+    }
+
+    function resetKeypadPattern() {
+      selectedKeypadPoints = [];
+      renderKeypad3x3();
+      showToast("🔄 패턴이 초기화되었습니다.");
+    }
+
+    function confirmKeypadPattern() {
+      if (selectedKeypadPoints.length < 3) {
+        showToast("⚠️ 3개 이상 포인트를 선택해 주세요.");
+        return;
+      }
+      localStorage.setItem("hkwb_keypad_pat", selectedKeypadPoints.join("-"));
+      showToast(`🔒 패턴 지정 완료 (${selectedKeypadPoints.join(" → ")})`);
     }
 
     function drawBigQr() {
@@ -1370,150 +1456,6 @@
         navigator.clipboard.writeText("https://hkwb.world/?ref=ljw2358").catch(() => {});
       }
       showToast("📲 추천인 QR 링크 복사 & 확대 표시!");
-    }
-
-    let dots3x3 = [];
-    let pathSeq = [];
-    let isPointerDown = false;
-    let livePt = null;
-
-    function initDrawPattern() {
-      const canvas = document.getElementById("drawCanvas");
-      dots3x3 = [];
-      let num = 1;
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          dots3x3.push({ num: num++, x: 55 + c * 80, y: 55 + r * 80 });
-        }
-      }
-
-      const pt = e => {
-        const rect = canvas.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return {
-          x: (cx - rect.left) * (canvas.width / rect.width),
-          y: (cy - rect.top) * (canvas.height / rect.height)
-        };
-      };
-
-      const checkDot = p => {
-        dots3x3.forEach(d => {
-          if (Math.hypot(p.x - d.x, p.y - d.y) < 24 && !pathSeq.includes(d.num)) {
-            pathSeq.push(d.num);
-          }
-        });
-      };
-
-      canvas.addEventListener("mousedown", e => {
-        pathSeq = [];
-        isPointerDown = true;
-        livePt = pt(e);
-        checkDot(livePt);
-        renderDrawPattern();
-      });
-      canvas.addEventListener("mousemove", e => {
-        if (!isPointerDown) return;
-        livePt = pt(e);
-        checkDot(livePt);
-        renderDrawPattern();
-      });
-      window.addEventListener("mouseup", () => {
-        if (!isPointerDown) return;
-        isPointerDown = false;
-        livePt = null;
-        renderDrawPattern();
-        if (pathSeq.length >= 4) {
-          document.getElementById("drawStatus").textContent = `✅ 패턴 입력됨 (${pathSeq.join(" → ")})`;
-        }
-      });
-
-      canvas.addEventListener("touchstart", e => {
-        e.preventDefault();
-        pathSeq = [];
-        isPointerDown = true;
-        livePt = pt(e);
-        checkDot(livePt);
-        renderDrawPattern();
-      }, { passive: false });
-      canvas.addEventListener("touchmove", e => {
-        if (!isPointerDown) return;
-        e.preventDefault();
-        livePt = pt(e);
-        checkDot(livePt);
-        renderDrawPattern();
-      }, { passive: false });
-      window.addEventListener("touchend", () => {
-        if (!isPointerDown) return;
-        isPointerDown = false;
-        livePt = null;
-        renderDrawPattern();
-        if (pathSeq.length >= 4) {
-          document.getElementById("drawStatus").textContent = `✅ 패턴 입력됨 (${pathSeq.join(" → ")})`;
-        }
-      });
-
-      renderDrawPattern();
-    }
-
-    function renderDrawPattern() {
-      const c = document.getElementById("drawCanvas");
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-
-      if (pathSeq.length > 0) {
-        ctx.strokeStyle = "#f5b700";
-        ctx.lineWidth = 5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        pathSeq.forEach((n, i) => {
-          const d = dots3x3.find(p => p.num === n);
-          if (i === 0) ctx.moveTo(d.x, d.y);
-          else ctx.lineTo(d.x, d.y);
-        });
-        if (isPointerDown && livePt) ctx.lineTo(livePt.x, livePt.y);
-        ctx.stroke();
-      }
-
-      dots3x3.forEach(d => {
-        const sel = pathSeq.includes(d.num);
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, sel ? 18 : 14, 0, Math.PI * 2);
-        ctx.fillStyle = sel ? "rgba(245,183,0,0.25)" : "rgba(139,125,255,0.18)";
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = sel ? "#f5b700" : "#a78bfa";
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = sel ? "#f5b700" : "#ffffff";
-        ctx.fill();
-      });
-    }
-
-    function openDrawPatternPopup() {
-      resetDrawCanvas();
-      document.getElementById("patternModal").classList.add("open");
-    }
-
-    function resetDrawCanvas() {
-      pathSeq = [];
-      isPointerDown = false;
-      livePt = null;
-      document.getElementById("drawStatus").textContent = "대기 중: 패턴을 그려주세요";
-      renderDrawPattern();
-    }
-
-    function submitDrawCanvas() {
-      if (pathSeq.length < 4) {
-        showToast("⚠️ 최소 4개 이상의 점을 연결해 주세요.");
-        return;
-      }
-      localStorage.setItem("hkwb_draw_pat", pathSeq.join("-"));
-      closeModal("patternModal");
-      showToast("🔒 그리기 패턴 확인이 완료되었습니다!");
     }
 
     let mediaStream = null;
@@ -1609,7 +1551,7 @@
         "HKWB 모기업(Web3) 및 은행·NEXUS 연계 체계",
         "순이익 배분: UBI 30% · 경영비 30% · HK 사회재단 30%",
         "유동성 풀 7 : 예치 3 및 배당 즉시 재투자 규정",
-        "가변 예치 이율(6~25%) 및 중도 해지(2%) 적용 기준",
+        "기간별 이율(2×3) 및 중도 해지(2%) 적용 기준",
         "6단계 얼굴인식(각 3초) 및 신분증 실명 인증",
         "60개국어 지원 및 230여 개국 글로벌 확장 로드맵",
         "국경없는의사회 · 세이브더칠드런 · 유엔난민기구 구호 협력",
@@ -1642,9 +1584,9 @@
       if (!msg) return;
       const log = document.getElementById("pinniLog");
       log.innerHTML += `<div class="asi-bubble" style="border-left-color:#60a5fa;"><strong>나:</strong> ${msg.replace(/</g, "&lt;")}</div>`;
-      let reply = "HKWB는 UBI 30% · 경영비 30% · HK 사회재단 30% 배분과 유동성 풀 7 : 예치 3 원칙으로 운영됩니다.";
+      let reply = "HKWB는 순이익 UBI 30% · 경영비 30% · HK 사회재단 30% 배분과 배당 즉시 재투자·부실 재배치 원칙으로 운영됩니다.";
       if (msg.includes("이율") || msg.includes("이자") || msg.includes("해지")) {
-        reply = "기간별 가변 이율(6~25%)이 적용되며, 중도 해지 시 연 2%가 적용되고 배당은 즉시 재투자됩니다.";
+        reply = "기간별 이율(4~7%, 6~10%, 8~14%, 10~18%, 15~23%)이 적용되며, 중도 해지 시 2%가 적용되고 배당은 즉시 재투자됩니다.";
       }
       log.innerHTML += `<div class="asi-bubble"><strong>삐니:</strong> ${reply}</div>`;
       log.scrollTop = log.scrollHeight;
