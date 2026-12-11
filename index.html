@@ -404,6 +404,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
+      cursor: pointer;
     }
 
     .qr-checker-thumb {
@@ -452,6 +453,25 @@
       gap: 14px;
     }
 
+    .keypad-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch-btn {
+      background: rgba(245, 183, 0, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 183, 0, 0.35);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .numpad-3x3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -482,6 +502,16 @@
       background: rgba(245, 183, 0, 0.2);
       border-color: var(--gold);
       color: var(--gold);
+    }
+
+    canvas#freeDrawCanvas {
+      background: #090d1e;
+      border: 2px solid rgba(245, 183, 0, 0.45);
+      border-radius: 16px;
+      touch-action: none;
+      cursor: crosshair;
+      display: none;
+      margin: 4px auto;
     }
 
     .asi-card {
@@ -887,7 +917,7 @@
       <div class="qr-card">
         <div class="qr-card-title" data-i18n="qrTitle">📱 HKWB QR 코드</div>
         <div class="qr-card-sub" data-i18n="qrSub">추천인 ljw2358 · hkwb.world QR 접속 코드</div>
-        <div class="qr-preview-row">
+        <div class="qr-preview-row" onclick="openQrPopup()" title="QR 확대 보기">
           <div class="qr-checker-thumb" aria-hidden="true"></div>
           <div class="qr-meta-lines">
             <strong>HKWB · ljw2358</strong>
@@ -898,15 +928,19 @@
       </div>
 
       <div class="keypad-card">
-        <div class="qr-card-title" data-i18n="patTitle">🔒 HKWB 패턴 키패드</div>
-        <div class="qr-card-sub" data-i18n="patSub">3개 이상 포인트를 선택하여 패턴을 지정하세요.</div>
+        <div class="keypad-header-row">
+          <div class="qr-card-title" data-i18n="patTitle">🔒 HKWB 패턴 키패드</div>
+          <button type="button" class="mode-switch-btn" id="patModeBtn" onclick="togglePatternInputMode()">그리기 전환</button>
+        </div>
+        <div class="qr-card-sub" id="patGuideSub" data-i18n="patSub">3개 이상 포인트를 선택하여 패턴을 지정하세요.</div>
         <div class="numpad-3x3" id="numpad3x3"></div>
+        <canvas id="freeDrawCanvas" width="260" height="260"></canvas>
         <div id="patternPickStatus" style="text-align:center; font-size:0.82rem; color:var(--gold); font-weight:700;">
           선택된 포인트: 없음
         </div>
         <div class="cup-btn-row">
-          <button type="button" class="btn-cup-gold" onclick="confirmKeypadPattern()" data-i18n="btnPatCheck">패턴 확인</button>
-          <button type="button" class="btn-cup-dark" onclick="resetKeypadPattern()" data-i18n="btnPatReset">패턴 초기화</button>
+          <button type="button" class="btn-cup-gold" onclick="confirmPattern()" data-i18n="btnPatCheck">패턴 확인</button>
+          <button type="button" class="btn-cup-dark" onclick="resetPattern()" data-i18n="btnPatReset">패턴 초기화</button>
         </div>
       </div>
     </section>
@@ -1255,6 +1289,11 @@
     let curLangCode = "ko";
     let userGreetingName = localStorage.getItem("hkwb_greet_name") || "";
     let selectedKeypadPoints = [];
+    let isFreeDrawMode = false;
+    let freeDots = [];
+    let freeSeq = [];
+    let freeDown = false;
+    let freePt = null;
 
     function initPage() {
       const sel = document.getElementById("langSelect");
@@ -1268,6 +1307,7 @@
 
       renderMesh10();
       renderKeypad3x3();
+      initFreeDrawCanvas();
       calcCup();
       paintWpList();
       drawBigQr();
@@ -1378,10 +1418,12 @@
         btn.onclick = () => toggleKeypadPoint(n);
         wrap.appendChild(btn);
       }
-      document.getElementById("patternPickStatus").textContent =
-        selectedKeypadPoints.length > 0
-          ? `선택된 포인트: ${selectedKeypadPoints.join(" → ")}`
-          : "선택된 포인트: 없음";
+      if (!isFreeDrawMode) {
+        document.getElementById("patternPickStatus").textContent =
+          selectedKeypadPoints.length > 0
+            ? `선택된 포인트: ${selectedKeypadPoints.join(" → ")}`
+            : "선택된 포인트: 없음";
+      }
     }
 
     function toggleKeypadPoint(n) {
@@ -1393,19 +1435,164 @@
       renderKeypad3x3();
     }
 
-    function resetKeypadPattern() {
+    function togglePatternInputMode() {
+      isFreeDrawMode = !isFreeDrawMode;
+      const pad = document.getElementById("numpad3x3");
+      const cvs = document.getElementById("freeDrawCanvas");
+      const btn = document.getElementById("patModeBtn");
+      const sub = document.getElementById("patGuideSub");
+
+      if (isFreeDrawMode) {
+        pad.style.display = "none";
+        cvs.style.display = "block";
+        btn.textContent = "키패드 전환";
+        sub.textContent = "캔버스 위 3개 이상 포인트를 이어 패턴을 그려주세요.";
+        renderFreeDraw();
+      } else {
+        pad.style.display = "grid";
+        cvs.style.display = "none";
+        btn.textContent = "그리기 전환";
+        sub.textContent = "3개 이상 포인트를 선택하여 패턴을 지정하세요.";
+        renderKeypad3x3();
+      }
+    }
+
+    function initFreeDrawCanvas() {
+      const canvas = document.getElementById("freeDrawCanvas");
+      freeDots = [];
+      let num = 1;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          freeDots.push({ num: num++, x: 50 + c * 80, y: 50 + r * 80 });
+        }
+      }
+
+      const pt = e => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (cx - rect.left) * (canvas.width / rect.width),
+          y: (cy - rect.top) * (canvas.height / rect.height)
+        };
+      };
+
+      const checkDot = p => {
+        freeDots.forEach(d => {
+          if (Math.hypot(p.x - d.x, p.y - d.y) < 24 && !freeSeq.includes(d.num)) {
+            freeSeq.push(d.num);
+            selectedKeypadPoints = [...freeSeq];
+          }
+        });
+      };
+
+      canvas.addEventListener("mousedown", e => {
+        freeSeq = [];
+        selectedKeypadPoints = [];
+        freeDown = true;
+        freePt = pt(e);
+        checkDot(freePt);
+        renderFreeDraw();
+      });
+      canvas.addEventListener("mousemove", e => {
+        if (!freeDown) return;
+        freePt = pt(e);
+        checkDot(freePt);
+        renderFreeDraw();
+      });
+      window.addEventListener("mouseup", () => {
+        if (!freeDown) return;
+        freeDown = false;
+        freePt = null;
+        renderFreeDraw();
+        document.getElementById("patternPickStatus").textContent =
+          freeSeq.length > 0 ? `그려진 패턴: ${freeSeq.join(" → ")}` : "선택된 포인트: 없음";
+      });
+
+      canvas.addEventListener("touchstart", e => {
+        e.preventDefault();
+        freeSeq = [];
+        selectedKeypadPoints = [];
+        freeDown = true;
+        freePt = pt(e);
+        checkDot(freePt);
+        renderFreeDraw();
+      }, { passive: false });
+      canvas.addEventListener("touchmove", e => {
+        if (!freeDown) return;
+        e.preventDefault();
+        freePt = pt(e);
+        checkDot(freePt);
+        renderFreeDraw();
+      }, { passive: false });
+      window.addEventListener("touchend", () => {
+        if (!freeDown) return;
+        freeDown = false;
+        freePt = null;
+        renderFreeDraw();
+        document.getElementById("patternPickStatus").textContent =
+          freeSeq.length > 0 ? `그려진 패턴: ${freeSeq.join(" → ")}` : "선택된 포인트: 없음";
+      });
+
+      renderFreeDraw();
+    }
+
+    function renderFreeDraw() {
+      const c = document.getElementById("freeDrawCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      if (freeSeq.length > 0) {
+        ctx.strokeStyle = "#f5b700";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        freeSeq.forEach((n, i) => {
+          const d = freeDots.find(p => p.num === n);
+          if (i === 0) ctx.moveTo(d.x, d.y);
+          else ctx.lineTo(d.x, d.y);
+        });
+        if (freeDown && freePt) ctx.lineTo(freePt.x, freePt.y);
+        ctx.stroke();
+      }
+
+      freeDots.forEach(d => {
+        const sel = freeSeq.includes(d.num);
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, sel ? 17 : 13, 0, Math.PI * 2);
+        ctx.fillStyle = sel ? "rgba(245,183,0,0.22)" : "rgba(139,125,255,0.16)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = sel ? "#f5b700" : "#a78bfa";
+        ctx.stroke();
+
+        ctx.fillStyle = sel ? "#f5b700" : "#ffffff";
+        ctx.font = "800 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(d.num), d.x, d.y);
+      });
+    }
+
+    function resetPattern() {
       selectedKeypadPoints = [];
+      freeSeq = [];
+      freeDown = false;
+      freePt = null;
       renderKeypad3x3();
+      renderFreeDraw();
       showToast("🔄 패턴이 초기화되었습니다.");
     }
 
-    function confirmKeypadPattern() {
-      if (selectedKeypadPoints.length < 3) {
+    function confirmPattern() {
+      const seq = isFreeDrawMode ? freeSeq : selectedKeypadPoints;
+      if (seq.length < 3) {
         showToast("⚠️ 3개 이상 포인트를 선택해 주세요.");
         return;
       }
-      localStorage.setItem("hkwb_keypad_pat", selectedKeypadPoints.join("-"));
-      showToast(`🔒 패턴 지정 완료 (${selectedKeypadPoints.join(" → ")})`);
+      localStorage.setItem("hkwb_keypad_pat", seq.join("-"));
+      showToast(`🔒 패턴 지정 완료 (${seq.join(" → ")})`);
     }
 
     function drawBigQr() {
